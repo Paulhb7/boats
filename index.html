@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f1634">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; media-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>Shipwreck Atlas · Paul Barbaste</title>
+<meta name="description" content="Explore 12 possible shipwrecks with no match in the public records checked. Browse NOAA sonar, 38 open leads and 800 sites flagged by AI. Locations are approximate.">
+<meta property="og:title" content="Shipwreck Atlas · 12 possible shipwrecks">
+<meta property="og:description" content="Look at the sonar, follow the evidence and watch the ships surface. An interactive atlas by Paul Barbaste.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://paulbarbaste.com/boats/a/cover.jpg">
+<meta property="og:image:alt" content="A blue and white sonar silhouette and an artist’s impression of a vessel rising out of the water">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="a/mark.svg" type="image/svg+xml">
+<link rel="preload" href="a/relief.jpg" as="image">
+<link rel="stylesheet" href="a/leaflet.min.css">
+<link rel="stylesheet" href="atlas.css">
+<script defer src="a/leaflet.min.js"></script>
+<script defer src="a/survey.js"></script>
+<script defer src="atlas.js"></script>
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
+<symbol id="i-grid" viewBox="0 0 24 24"><path d="M12 3 2 8l10 5 10-5-10-5zm-10 9 10 5 10-5M2 16l10 5 10-5"/></symbol>
+<symbol id="i-where" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><path d="M12 1v6m0 10v6M1 12h6m10 0h6"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M6 4v16l13-8z" fill="currentColor"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M11 11h1v5m-1 0h3m-2-9v.4"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="M5 5l14 14m0-14L5 19"/></symbol>
+<symbol id="i-left" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+<symbol id="i-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><path d="m9.3 14.7 5.4-5.4M8 11l-2 2c-5.3 5.3-.3 10.3 5 5l2-2m-2-8 2-2c5.3-5.3 10.3-.3 5 5l-2 2"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M6 18 18 6m-11 0h11v11"/></symbol>
+</defs></svg>
+<main id="map" aria-label="Interactive map of broad survey regions"></main>
+<div class="seaTint"></div>
+<header id="mast">
+ <button class="brand" id="brand" type="button" aria-label="Shipwreck Atlas, return to overview"><img src="a/mark.svg" alt="" width="31" height="31">Shipwreck Atlas</button>
+ <a href="https://paulbarbaste.com/" class="author">Paul Barbaste<svg><use href="#i-arrow"/></svg></a>
+ <div class="grow"></div>
+ <button type="button" id="info" class="soft" aria-label="About the project"><svg><use href="#i-info"/></svg><span>About</span></button>
+ <button type="button" id="watch" class="light" aria-label="Watch the 26-second film"><svg><use href="#i-play"/></svg>Watch<span>&nbsp;film</span><small>0:26</small></button>
+</header>
+<aside id="side" class="glass">
+ <section id="intro">
+  <div class="eyebrow">NOAA SONAR <i></i> HOLO 4 <i></i> BOAT.DEV</div>
+  <h1>12 possible shipwrecks</h1>
+  <p>Holo 4 agents reviewed sonar images and checked public records. Of 17 sites, 12 had no match.</p>
+ </section>
+ <div id="catalog">
+  <nav id="switcher" aria-label="Explore the sonar collection">
+   <button data-tab="sites" aria-pressed="true">Sites <b>17</b></button>
+   <button data-tab="leads" aria-pressed="false">Leads <b>38</b></button>
+   <button data-tab="scan" aria-pressed="false">AI scan <b>800</b></button>
+  </nav>
+  <div id="filters" hidden><label class="sr" for="filter">Filter AI scan by verdict</label><select id="filter"></select><button id="clear" hidden>All regions ×</button></div>
+  <div id="list" aria-label="Sonar records" tabindex="0"></div>
+ </div>
+</aside>
+<section id="layers" class="glass">
+ <button id="toggle" type="button" aria-expanded="true" aria-controls="layer-list"><svg><use href="#i-grid"/></svg><strong>Layers</strong><svg class="fold"><use href="#i-left"/></svg></button>
+ <div id="layer-list"></div>
+</section>
+<div id="nav" class="glass">
+ <button type="button" id="home" aria-label="Map overview" title="Map overview"><svg><use href="#i-where"/></svg></button>
+ <button id="plus" aria-label="Zoom in" title="Zoom in">+</button>
+ <button id="minus" aria-label="Zoom out" title="Zoom out">−</button>
+</div>
+<button id="islands" hidden>Pacific islands <b>16</b> →</button>
+<div id="key"><span class="sample"></span>Approximate regions only</div>
+<div id="credits">NOAA NCEI <b>·</b> NOS <b>·</b> Leaflet</div>
+<article id="detail" class="glass" hidden aria-label="Sonar details" aria-live="polite">
+ <div class="bar"><span class="eyebrow" id="idx"></span><span class="grow"></span>
+ <button id="copy" aria-label="Copy link" title="Copy link"><svg><use href="#i-copy"/></svg></button>
+ <button id="prev" aria-label="Previous record"><svg><use href="#i-left"/></svg></button>
+ <button id="next" aria-label="Next record"><svg><use href="#i-right"/></svg></button>
+ <button id="close" aria-label="Close record"><svg><use href="#i-close"/></svg></button>
+ </div>
+ <div id="sheet"></div>
+</article>
+<dialog id="film" aria-label="Soundings film"><button class="x" aria-label="Close film"><svg><use href="#i-close"/></svg></button>
+ <video src="a/soundings.mp4" controls playsinline preload="none" poster="a/poster.jpg" aria-label="Soundings, a film about sonar and possible shipwrecks"></video>
+ <div class="film-label">NOAA sonar <i></i> Artist’s impression</div>
+</dialog>
+<dialog id="about" aria-labelledby="aboutTitle">
+ <button class="x" aria-label="Close about"><svg><use href="#i-close"/></svg></button>
+ <div class="eyebrow">FIELD NOTES &nbsp; / &nbsp; 23 DEC 2026</div>
+ <h2 id="aboutTitle">Reading the seafloor</h2>
+ <p>Paul Barbaste used 242 virtual machines on boat.dev to process public marine data. The project included 3,158 NOAA hydrographic survey files. The density layer shows where 427,585 objects met the scan’s first filters.</p>
+ <h3>What did the agents find?</h3>
+ <p>In one pass, Holo 4 and a second model screened 97,880 objects. A chart check left 822 objects across 800 sites. Rocks, measurement errors and seabed features can all look like ships. The AI scan tab includes the review outcome for each site.</p>
+ <p>Across the investigations, researchers documented 17 possible wrecks. H’s Holo 4 agents reviewed sonar and checked charts and other public sources. Five sites matched existing records. No match surfaced for the other 12. The 38 open leads have weaker evidence and are counted separately.</p>
+ <h3>What can the map tell us?</h3>
+ <p>A missing record is not proof of a discovery. Confirming a wreck would take more evidence. The film imagines what these ships might have looked like.</p>
+ <p>To protect the sites, the map groups observations into broad regions and shifts markers. Measurements are rounded. Of the 800 detections, 16 are in the Pacific beyond the map frame. The charted layer groups 325 returns near known wrecks, including 12 beyond the frame. This atlas is unsuitable for navigation.</p>
+ <footer><a href="https://paulbarbaste.com/">Paul Barbaste ↗</a><a href="a/licenses.txt">Credits &amp; licenses</a></footer>
+</dialog>
+<output id="message" role="status" hidden></output>
+<noscript>Enable JavaScript to explore the interactive map. The scan found 12 possible shipwrecks with no match in the public records checked.</noscript>
+</body>
+</html>
