@@ -27,7 +27,18 @@ const layers=[
 let visible={sites:true,leads:!mobile(),scan:true,known:false,heat:true};
 let tab='sites',selected=null,category=-1,area=-1,view=[],previous=null,zoomTimer,showTimer,scrollTimer;
 const map=L.map('map',{minZoom:1.25,maxZoom:8.25,zoomSnap:.25,zoomControl:false,attributionControl:false,worldCopyJump:false,keyboard:true,zoomAnimation:true,maxBounds:[[-33,-245],[82,61]],inertia:true});
-L.imageOverlay('a/relief.jpg',world,{zIndex:1,className:'bathy',interactive:false,alt:''}).addTo(map);
+const bathy=L.imageOverlay('a/overview.webp',world,{zIndex:1,className:'bathy',interactive:false,alt:''}).addTo(map);
+let fullMapRequested=false;
+function upgradeRelief(){
+ if(fullMapRequested)return;
+ const projectedWidth=map.latLngToLayerPoint(world[1]).x-map.latLngToLayerPoint(world[0]).x;
+ if(projectedWidth*Math.min(devicePixelRatio||1,2)<1680)return;
+ fullMapRequested=true;
+ const source=new Image();
+ source.onload=()=>bathy.setUrl(source.src);
+ source.onerror=()=>{fullMapRequested=false};
+ source.src='a/relief.jpg';
+}
 const detailTiles=new Map();
 const bounds=L.latLngBounds(zones.slice(0,29).map(z=>z.p));
 function spacing(){
@@ -118,6 +129,7 @@ function paint(){
 function drawSoon(){if(!paintId)paintId=requestAnimationFrame(paint)}
 let marks=[],focusArea;
 function refreshMap(){
+ upgradeRelief();
  const viewport=map.getBounds().pad(.1),zoom=map.getZoom();
  zones.forEach((v,i)=>{
    if(!v.bounds)return;
@@ -319,6 +331,11 @@ function reset(){
  updateHash('');controls();listing();marksForMap();expand(innerWidth>=1130&&innerHeight>=625);home()
 }
 function hashOpen(){
+ if(location.hash==='#film'){
+   if(!$('film').open)showDialog('film',false);
+   return
+ }
+ if($('film').open)$('film').close();
  const target=choices.find(o=>o.key===location.hash.slice(1));
  if(target)openRecord(target,{animate:false,hash:false});
  else if(selected)hide(false)
@@ -346,15 +363,25 @@ $('copy').onclick=async()=>{
  const url=location.href.split('#')[0]+'#'+selected.key;
  try{await navigator.clipboard.writeText(url);announce('Link copied')}catch{prompt('Copy this link',url)}
 };
-function showDialog(id){
+function showDialog(id,autoplay=true){
  const dlg=$(id);dlg.showModal();dlg.scrollTop=0;dlg.querySelector('.x').focus({preventScroll:true});
- if(id==='film'){const movie=dlg.querySelector('video');movie.currentTime=0;movie.play().catch(()=>{})}
+ if(id==='film'){
+   const movie=dlg.querySelector('video');
+   if(!movie.poster)movie.poster=movie.dataset.poster;
+   movie.currentTime=0;
+   if(autoplay){updateHash('film');movie.play().catch(()=>{})}
+ }
 }
 $('watch').onclick=()=>showDialog('film');
 $('info').onclick=()=>showDialog('about');
 for(const dlg of document.querySelectorAll('dialog')){
  dlg.querySelector('.x').onclick=()=>dlg.close();
- dlg.addEventListener('close',()=>dlg.querySelector('video')?.pause());
+ dlg.addEventListener('close',()=>{
+  const video=dlg.querySelector('video');
+  if(!video)return;
+  video.pause();
+  if(location.hash==='#film')updateHash(selected?.key||'')
+ });
  dlg.addEventListener('click',e=>{
   if(e.target!==dlg)return;
   const r=dlg.getBoundingClientRect();

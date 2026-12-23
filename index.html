@@ -11,11 +11,16 @@
 <meta property="og:title" content="Shipwreck Atlas · 12 possible shipwrecks">
 <meta property="og:description" content="Look at the sonar, follow the evidence and watch the ships surface. An interactive atlas by Paul Barbaste.">
 <meta property="og:type" content="website">
-<meta property="og:image" content="https://paulbarbaste.com/boats/a/cover.jpg">
+<link rel="canonical" href="https://boats.paulbarbaste.com/">
+<meta property="og:url" content="https://boats.paulbarbaste.com/">
+<meta property="og:site_name" content="Shipwreck Atlas">
+<meta property="og:image" content="https://boats.paulbarbaste.com/a/cover.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="A blue and white sonar silhouette and an artist’s impression of a vessel rising out of the water">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="a/mark.svg" type="image/svg+xml">
-<link rel="preload" href="a/relief.jpg" as="image">
+<link rel="preload" href="a/overview.webp" as="image" fetchpriority="high">
 <link rel="stylesheet" href="a/leaflet.min.css">
 <link rel="stylesheet" href="atlas.css">
 <script defer src="a/leaflet.min.js"></script>
@@ -81,7 +86,7 @@
  <div id="sheet"></div>
 </article>
 <dialog id="film" aria-label="Soundings film"><button class="x" aria-label="Close film"><svg><use href="#i-close"/></svg></button>
- <video src="a/soundings.mp4" controls playsinline preload="none" poster="a/poster.jpg" aria-label="Soundings, a film about sonar and possible shipwrecks"></video>
+ <video src="a/soundings.mp4" controls playsinline preload="none" data-poster="a/poster.jpg" aria-label="Soundings, a film about sonar and possible shipwrecks"></video>
  <div class="film-label">NOAA sonar <i></i> Artist’s impression</div>
 </dialog>
 <dialog id="about" aria-labelledby="aboutTitle">
